@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MotoTaxi Control Terminal</title>
+    <link rel="stylesheet" href="estilos.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div id="loginScreen" class="login-container">
+        <div class="terminal-window">
+            <div class="terminal-header">
+                <div class="terminal-controls">
+                    <span class="control close"></span>
+                    <span class="control minimize"></span>
+                    <span class="control maximize"></span>
+                </div>
+                <span class="terminal-title">MOTOTAXI CONTROL SYSTEM v2.1</span>
+            </div>
+            <div class="terminal-content">
+                <div class="boot-sequence">
+                    <div class="boot-line">Iniciando Sistema MotoTaxi...</div>
+                    <div class="boot-line">Conectando a base de datos...</div>
+                    <div class="boot-line">Verificando licencias...</div>
+                    <div class="boot-line ready">Sistema listo para usar</div>
+                </div>
+                
+                <form id="loginForm" class="login-form">
+                    <div class="ascii-art">
+                        <pre>
+    ███╗   ███╗ ██████╗ ████████╗ ██████╗ 
+    ████╗ ████║██╔═══██╗╚══██╔══╝██╔═══██╗
+    ██╔████╔██║██║   ██║   ██║   ██║   ██║
+    ██║╚██╔╝██║██║   ██║   ██║   ██║   ██║
+    ██║ ╚═╝ ██║╚██████╔╝   ██║   ╚██████╔╝
+    ╚═╝     ╚═╝ ╚═════╝    ╚═╝    ╚═════╝ 
+                        </pre>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label>$ Usuario (apodo):</label>
+                        <input type="text" id="username" required autocomplete="off">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label>$ Número de moto (1-50):</label>
+                        <input type="number" id="motoNumber" min="1" max="50" required>
+                    </div>
+                    
+                    <button type="submit" class="login-btn">
+                        <i class="fas fa-sign-in-alt"></i> INICIAR SESIÓN
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div id="mainScreen" class="main-container hidden">
+        <header class="main-header">
+            <div class="header-left">
+                <h1><i class="fas fa-motorcycle"></i> MotoTaxi Terminal</h1>
+                <div class="system-status">
+                    <span class="status-dot online"></span>
+                    <span>Sistema Activo</span>
+                </div>
+            </div>
+            <div class="header-right">
+                <div class="user-info">
+                    <i class="fas fa-user"></i>
+                    <span id="userWelcome"></span>
+                    <span id="userMoto"></span>
+                </div>
+                <button id="logoutBtn" class="logout-btn">
+                    <i class="fas fa-sign-out-alt"></i>
+                </button>
+            </div>
+        </header>
+
+        <div class="dashboard">
+            <div class="panel user-status-panel">
+                <div class="panel-header">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <h3>MI ESTADO</h3>
+                </div>
+                <div class="panel-content">
+                    <div class="status-card" id="myStatusCard">
+                        <div class="status-indicator inactive" id="myStatusIndicator"></div>
+                        <div class="status-info">
+                            <h4>Moto #<span id="myMotoNum"></span></h4>
+                            <p id="myTurnStatus">Esperando cálculo...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel current-shifts-panel">
+                <div class="panel-header">
+                    <i class="fas fa-clock"></i>
+                    <h3>TURNOS HOY</h3>
+                    <div class="date-display" id="currentDate"></div>
+                </div>
+                <div class="panel-content">
+                    <div class="shift-blocks">
+                        <div class="shift-block day-shift">
+                            <div class="shift-title">
+                                <i class="fas fa-sun"></i>
+                                TURNO DÍA (6:00 AM - 5:00 PM)
+                            </div>
+                            <div class="motos-grid" id="dayShiftMotos"></div>
+                        </div>
+                        
+                        <div class="shift-block night-shift">
+                            <div class="shift-title">
+                                <i class="fas fa-moon"></i>
+                                TURNO NOCHE (6:00 PM - 10:00 PM)
+                            </div>
+                            <div class="motos-grid" id="nightShiftMotos"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel date-query-panel">
+                <div class="panel-header">
+                    <i class="fas fa-calendar-alt"></i>
+                    <h3>CONSULTAR FECHA</h3>
+                </div>
+                <div class="panel-content">
+                    <div class="date-input-group">
+                        <input type="date" id="queryDate">
+                        <button id="queryBtn" class="query-btn">
+                            <i class="fas fa-search"></i> CONSULTAR
+                        </button>
+                    </div>
+                    <div id="queryResults" class="query-results"></div>
+                </div>
+            </div>
+
+            <div class="panel stats-panel">
+                <div class="panel-header">
+                    <i class="fas fa-chart-bar"></i>
+                    <h3>ESTADÍSTICAS</h3>
+                </div>
+                <div class="panel-content">
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <div class="stat-number" id="totalMotos">50</div>
+                            <div class="stat-label">Total Motos</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number" id="dayMotos">10</div>
+                            <div class="stat-label">Turno Día</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number" id="nightMotos">6</div>
+                            <div class="stat-label">Turno Noche</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number" id="freeMotos">34</div>
+                            <div class="stat-label">Libres</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel upcoming-panel">
+                <div class="panel-header">
+                    <i class="fas fa-calendar-week"></i>
+                    <h3>PRÓXIMOS TURNOS</h3>
+                </div>
+                <div class="panel-content">
+                    <div id="upcomingShifts" class="upcoming-list"></div>
+                </div>
+            </div>
+
+            <div class="panel system-panel">
+                <div class="panel-header">
+                    <i class="fas fa-cogs"></i>
+                    <h3>SISTEMA</h3>
+                </div>
+                <div class="panel-content">
+                    <div class="system-info">
+                        <div class="info-item">
+                            <span class="label">Tiempo en línea:</span>
+                            <span id="uptime">00:00:00</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="label">Última actualización:</span>
+                            <span id="lastUpdate">N/A</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="label">Versión:</span>
+                            <span>v2.1.0</span>
+                        </div>
+                    </div>
+                    
+                    <div class="system-actions">
+                        <button id="refreshBtn" class="action-btn">
+                            <i class="fas fa-sync-alt"></i> ACTUALIZAR
+                        </button>
+                        <button id="notificationBtn" class="action-btn">
+                            <i class="fas fa-bell"></i> ALERTAS
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="notificationPanel" class="notification-panel hidden">
+            <div class="notification-header">
+                <h3><i class="fas fa-bell"></i> NOTIFICACIONES</h3>
+                <button id="closeNotifications" class="close-btn">&times;</button>
+            </div>
+            <div class="notification-content">
+                <div id="notificationList"></div>
+            </div>
+        </div>
+
+        <div id="terminalPanel" class="terminal-panel hidden">
+            <div class="terminal-header">
+                <span>Terminal MotoTaxi</span>
+                <button id="closeTerminal" class="close-btn">&times;</button>
+            </div>
+            <div class="terminal-body">
+                <div id="terminalOutput"></div>
+                <div class="terminal-input-line">
+                    <span class="prompt">moto@system:~$ </span>
+                    <input type="text" id="terminalInput" autocomplete="off">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="overlay" class="overlay hidden"></div>
+
+    <script src="script.js"></script>
+    <footer class="site-footer">
+  <div class="footer-content">
+    <p>&copy; 2025 Rodrigo — Hecho con la ayuda de <span class="ai-name">Claude AI</span>, <span class="ai-name">Gemini</span> y un poco de magia propia 🪄</p>
+  </div>
+</footer>
+</body>
+</html>
